@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -23,7 +24,7 @@ export default function SignUpScreen() {
   const emailIsValid =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  // Check whether passwords match
+  // Check passwords match
   const passwordsMatch =
     password === repeatPassword;
 
@@ -40,10 +41,9 @@ export default function SignUpScreen() {
           keyboardShouldPersistTaps="handled"
         >
 
-          {/* Title */}
+          {/* Title and input fields */}
           <Text style={styles.title}>Sign Up</Text>
 
-          {/* Input Fields */}
           <View style={styles.inputContainer}>
 
             {/* Email */}
@@ -95,7 +95,13 @@ export default function SignUpScreen() {
           {/* Bottom Section */}
           <View style={styles.bottomSection}>
 
-            {/* Sign Up Button - Visual Only */}
+            {/* Sign Up Button*/}
+            <TouchableOpacity
+             style={{ width: '100%' }}
+             activeOpacity={0.7}
+             onPress={() => console.log('Sign Up Pressed')}
+            >
+
             <LinearGradient
               colors={['#16db8f', '#12C4B6']}
               start={{ x: 0, y: 0 }}
@@ -106,6 +112,8 @@ export default function SignUpScreen() {
                 Sign up
               </Text>
             </LinearGradient>
+
+            </TouchableOpacity>
 
             {/* User License Agreement */}
             <Text style={styles.license}>
@@ -122,6 +130,7 @@ export default function SignUpScreen() {
   );
 }
 
+// CSS styles
 const styles = StyleSheet.create({
 
   container: {
