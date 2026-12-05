@@ -1,98 +1,225 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import React, { useState } from 'react';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
+
+import { LinearGradient } from 'expo-linear-gradient';
+
+export default function SignUpScreen() {
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [repeatPassword, setRepeatPassword] = useState('');
+
+  // Check email format
+  const emailIsValid =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  // Check whether passwords match
+  const passwordsMatch =
+    password === repeatPassword;
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <View style={styles.screen}>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+          {/* Title */}
+          <Text style={styles.title}>Sign Up</Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+          {/* Input Fields */}
+          <View style={styles.inputContainer}>
+
+            {/* Email */}
+            <TextInput
+              style={styles.input}
+              placeholder="e-mail"
+              placeholderTextColor="#888888"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={email}
+              onChangeText={setEmail}
+            />
+
+            {email.length > 0 && !emailIsValid && (
+              <Text style={styles.error}>
+                Please enter a valid email address.
+              </Text>
+            )}
+
+            {/* Password */}
+            <TextInput
+              style={styles.input}
+              placeholder="password"
+              placeholderTextColor="#888888"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+
+            {/* Repeat Password */}
+            <TextInput
+              style={styles.input}
+              placeholder="repeat password"
+              placeholderTextColor="#888888"
+              secureTextEntry
+              value={repeatPassword}
+              onChangeText={setRepeatPassword}
+            />
+
+            {repeatPassword.length > 0 && !passwordsMatch && (
+              <Text style={styles.error}>
+                Passwords do not match.
+              </Text>
+            )}
+
+          </View>
+
+          {/* Bottom Section */}
+          <View style={styles.bottomSection}>
+
+            {/* Sign Up Button - Visual Only */}
+            <LinearGradient
+              colors={['#168EDB', '#12C4B6']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.button}
+            >
+              <Text style={styles.buttonText}>
+                Sign up
+              </Text>
+            </LinearGradient>
+
+            {/* User License Agreement */}
+            <Text style={styles.license}>
+              Read User License Agreement
+            </Text>
+
+          </View>
+
+        </ScrollView>
+
+      </View>
+
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: '#079E9C',
   },
-  safeArea: {
+
+  screen: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    margin: 10,
+    marginTop: 32,
+    marginBottom: 4,
+    backgroundColor: '#F8F9FC',
+    borderRadius: 40,
+    overflow: 'hidden',
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: 45,
+    paddingTop: 55,
+    paddingBottom: 35,
+    justifyContent: 'space-between',
   },
+
   title: {
+    fontSize: 42,
+    fontWeight: 'bold',
+    color: '#079D96',
+    textAlign: 'center',
+    marginBottom: 65,
+  },
+
+  inputContainer: {
+    gap: 22,
+  },
+
+  input: {
+    height: 55,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 30,
+    paddingHorizontal: 25,
+    fontSize: 15,
+    color: '#333333',
+
+    elevation: 5,
+
+    shadowColor: '#000000',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 7,
+  },
+
+  error: {
+    color: '#D94343',
+    fontSize: 12,
+    marginTop: -15,
+    marginLeft: 12,
+  },
+
+  bottomSection: {
+    alignItems: 'center',
+    marginTop: 80,
+  },
+
+  button: {
+    width: '100%',
+    height: 50,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+
+    elevation: 6,
+
+    shadowColor: '#000000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+  },
+
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '500',
+  },
+
+  license: {
+    color: '#079D96',
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 22,
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+
 });
