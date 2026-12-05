@@ -97,7 +97,7 @@ export default function SignUpScreen() {
 
             {/* Sign Up Button - Visual Only */}
             <LinearGradient
-              colors={['#168EDB', '#12C4B6']}
+              colors={['#16db8f', '#12C4B6']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.button}
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#079E9C',
+    backgroundColor: '#079e3e',
   },
 
   screen: {
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 42,
     fontWeight: 'bold',
-    color: '#079D96',
+    color: '#079e3e',
     textAlign: 'center',
     marginBottom: 65,
   },
