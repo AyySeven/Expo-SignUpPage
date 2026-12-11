@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: 45,
     paddingTop: 55,
-    paddingBottom: 35,
+    paddingBottom: 65,
     justifyContent: "space-between",
   },
 
