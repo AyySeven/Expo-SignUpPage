@@ -1,51 +1,44 @@
-
-import React, { useState } from 'react';
+import { Link } from "expo-router";
+import { useState } from "react";
 
 import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
   TouchableOpacity,
-} from 'react-native';
+  View,
+} from "react-native";
 
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function SignUpScreen() {
-
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [repeatPassword, setRepeatPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
 
   // Check email format
-  const emailIsValid =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   // Check passwords match
-  const passwordsMatch =
-    password === repeatPassword;
+  const passwordsMatch = password === repeatPassword;
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-
       <View style={styles.screen}>
-
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-
           {/* Title and input fields */}
           <Text style={styles.title}>Sign Up</Text>
 
           <View style={styles.inputContainer}>
-
             {/* Email */}
             <TextInput
               style={styles.input}
@@ -85,57 +78,47 @@ export default function SignUpScreen() {
             />
 
             {repeatPassword.length > 0 && !passwordsMatch && (
-              <Text style={styles.error}>
-                Passwords do not match.
-              </Text>
+              <Text style={styles.error}>Passwords do not match.</Text>
             )}
-
           </View>
 
           {/* Bottom Section */}
           <View style={styles.bottomSection}>
-
             {/* Sign Up Button*/}
             <TouchableOpacity
-             style={{ width: '100%' }}
-             activeOpacity={0.7}
-             onPress={() => console.log('Sign Up Pressed')}
+              style={{ width: "100%" }}
+              activeOpacity={0.7}
+              onPress={() => console.log("Sign Up Pressed")}
             >
-
-            <LinearGradient
-              colors={['#16db8f', '#12C4B6']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.button}
-            >
-              <Text style={styles.buttonText}>
-                Sign up
-              </Text>
-            </LinearGradient>
-
+              <LinearGradient
+                colors={["#16db8f", "#12C4B6"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.button}
+              >
+                <Text style={styles.buttonText}>Sign up</Text>
+              </LinearGradient>
             </TouchableOpacity>
 
+            {/* Networking Task Example*/}
+            <Link href="./networking" style={{ marginTop: 20 }}>
+              Open Networking Example
+            </Link>
+
             {/* User License Agreement */}
-            <Text style={styles.license}>
-              Read User License Agreement
-            </Text>
-
+            <Text style={styles.license}>Read User License Agreement</Text>
           </View>
-
         </ScrollView>
-
       </View>
-
     </KeyboardAvoidingView>
   );
 }
 
 // CSS styles
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
-    backgroundColor: '#079e3e',
+    backgroundColor: "#079e3e",
   },
 
   screen: {
@@ -143,9 +126,9 @@ const styles = StyleSheet.create({
     margin: 10,
     marginTop: 32,
     marginBottom: 4,
-    backgroundColor: '#F8F9FC',
+    backgroundColor: "#F8F9FC",
     borderRadius: 40,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 
   content: {
@@ -153,14 +136,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 45,
     paddingTop: 55,
     paddingBottom: 35,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
 
   title: {
     fontSize: 42,
-    fontWeight: 'bold',
-    color: '#079e3e',
-    textAlign: 'center',
+    fontWeight: "bold",
+    color: "#079e3e",
+    textAlign: "center",
     marginBottom: 65,
   },
 
@@ -170,15 +153,15 @@ const styles = StyleSheet.create({
 
   input: {
     height: 55,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 30,
     paddingHorizontal: 25,
     fontSize: 15,
-    color: '#333333',
+    color: "#333333",
 
     elevation: 5,
 
-    shadowColor: '#000000',
+    shadowColor: "#000000",
     shadowOffset: {
       width: 0,
       height: 5,
@@ -188,27 +171,27 @@ const styles = StyleSheet.create({
   },
 
   error: {
-    color: '#D94343',
+    color: "#D94343",
     fontSize: 12,
     marginTop: -15,
     marginLeft: 12,
   },
 
   bottomSection: {
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 80,
   },
 
   button: {
-    width: '100%',
+    width: "100%",
     height: 50,
     borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
 
     elevation: 6,
 
-    shadowColor: '#000000',
+    shadowColor: "#000000",
     shadowOffset: {
       width: 0,
       height: 4,
@@ -218,17 +201,24 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 20,
-    fontWeight: '500',
+    fontWeight: "500",
   },
 
   license: {
-    color: '#079D96',
+    color: "#079D96",
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: "500",
     marginTop: 22,
-    textAlign: 'center',
+    textAlign: "center",
   },
 
+  networkingLink: {
+    color: "#079D96",
+    fontSize: 13,
+    fontWeight: "600",
+    marginTop: 18,
+    textDecorationLine: "underline",
+  },
 });
