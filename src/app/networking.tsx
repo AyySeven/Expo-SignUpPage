@@ -1,20 +1,28 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 
 import {
-    ActivityIndicator,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useDispatch } from "react-redux";
 
 import axios from "axios";
 
-// The structure of the API response
+import { AppDispatch } from "../store";
+import { setGithubProfile } from "../store/profileSlice";
+import { styles } from "../styles/networking.styles";
+
+// GitHub API response structure
 interface GithubUser {
   login: string;
-  name: string;
+  name: string | null;
   avatar_url: string;
   company: string | null;
   location: string | null;
@@ -24,18 +32,32 @@ interface GithubUser {
 }
 
 export default function NetworkingScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const dispatch = useDispatch<AppDispatch>();
+
   const [user, setUser] = useState<GithubUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch data from GitHub API
+  // Fetch GitHub user information
   const getUser = async () => {
     try {
+      setError("");
+
       const response = await axios.get<GithubUser>(
         "https://api.github.com/users/1",
       );
 
       setUser(response.data);
+
+      // Save profile information in Redux
+      dispatch(
+        setGithubProfile({
+          name: response.data.name || response.data.login,
+          avatarUrl: response.data.avatar_url,
+        }),
+      );
     } catch (error) {
       setError("Failed to fetch user information.");
     } finally {
@@ -43,39 +65,106 @@ export default function NetworkingScreen() {
     }
   };
 
-  // Execute the request when the screen opens
+  // Fetch data when the screen opens
   useEffect(() => {
     getUser();
   }, []);
 
+  // Loading screen
   if (loading) {
     return (
-      <View style={styles.center}>
+      <View
+        style={[
+          styles.center,
+          {
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom + 20,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.backButtonText}>‹ Back</Text>
+        </TouchableOpacity>
+
         <ActivityIndicator size="large" color="#079D96" />
-        <Text>Loading user information...</Text>
+
+        <Text style={styles.loadingText}>Loading user information...</Text>
       </View>
     );
   }
 
+  // Error screen
   if (error) {
     return (
-      <View style={styles.center}>
+      <View
+        style={[
+          styles.center,
+          {
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom + 20,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.backButtonText}>‹ Back</Text>
+        </TouchableOpacity>
+
         <Text style={styles.error}>{error}</Text>
+
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => {
+            setError("");
+            setLoading(true);
+            getUser();
+          }}
+        >
+          <Text style={styles.retryText}>Try Again</Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
+  // Successful screen
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingTop: insets.top + 15,
+          paddingBottom: insets.bottom + 30,
+        },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Back Button */}
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => router.back()}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.backButtonText}>‹ Back</Text>
+      </TouchableOpacity>
+
       <Text style={styles.title}>GitHub User</Text>
 
       {user && (
         <View style={styles.card}>
           <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
 
-          <Text style={styles.name}>{user.name}</Text>
+          <Text style={styles.name}>{user.name || user.login}</Text>
 
           <Text style={styles.username}>@{user.login}</Text>
+
+          <View style={styles.divider} />
 
           <Text style={styles.info}>
             Company: {user.company || "Not provided"}
@@ -86,88 +175,23 @@ export default function NetworkingScreen() {
           </Text>
 
           <View style={styles.stats}>
-            <Text style={styles.stat}>Followers: {user.followers}</Text>
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>{user.followers}</Text>
+              <Text style={styles.statLabel}>Followers</Text>
+            </View>
 
-            <Text style={styles.stat}>Following: {user.following}</Text>
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>{user.following}</Text>
+              <Text style={styles.statLabel}>Following</Text>
+            </View>
 
-            <Text style={styles.stat}>Repositories: {user.public_repos}</Text>
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>{user.public_repos}</Text>
+              <Text style={styles.statLabel}>Repositories</Text>
+            </View>
           </View>
         </View>
       )}
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    backgroundColor: "#F8F9FC",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 25,
-  },
-
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 12,
-  },
-
-  title: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#079D96",
-    marginBottom: 25,
-  },
-
-  card: {
-    backgroundColor: "#FFFFFF",
-    width: "100%",
-    borderRadius: 25,
-    padding: 25,
-    alignItems: "center",
-    elevation: 5,
-  },
-
-  avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    marginBottom: 15,
-  },
-
-  name: {
-    fontSize: 23,
-    fontWeight: "bold",
-    color: "#333333",
-  },
-
-  username: {
-    fontSize: 16,
-    color: "#079D96",
-    marginBottom: 20,
-  },
-
-  info: {
-    fontSize: 16,
-    color: "#555555",
-    marginVertical: 6,
-  },
-
-  stats: {
-    marginTop: 20,
-    gap: 12,
-  },
-
-  stat: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#333333",
-  },
-
-  error: {
-    color: "red",
-    fontSize: 16,
-  },
-});

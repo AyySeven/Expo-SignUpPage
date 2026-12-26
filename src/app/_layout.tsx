@@ -1,31 +1,16 @@
-// import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-// import * as SplashScreen from 'expo-splash-screen';
-// import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
+import { Provider } from "react-redux";
 
-// import { AnimatedSplashOverlay } from '@/components/animated-icon';
-// import AppTabs from '@/components/app-tabs';
-
-// SplashScreen.preventAutoHideAsync();
-
-// export default function TabLayout() {
-//   const colorScheme = useColorScheme();
-//   return (
-//     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-//       <AnimatedSplashOverlay />
-//       <AppTabs />
-//     </ThemeProvider>
-//   );
-// }
-
-
-import { Stack } from 'expo-router';
+import { store } from "../store";
 
 export default function RootLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    />
+    <Provider store={store}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      />
+    </Provider>
   );
 }

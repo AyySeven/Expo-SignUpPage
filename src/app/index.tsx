@@ -1,11 +1,10 @@
-import { Link } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -14,7 +13,11 @@ import {
 
 import { LinearGradient } from "expo-linear-gradient";
 
+import { buttonGradient, styles } from "../styles/signup.styles";
+
 export default function SignUpScreen() {
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
@@ -22,8 +25,21 @@ export default function SignUpScreen() {
   // Check email format
   const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  // Check passwords match
+  const passwordIsValid = password.length >= 6;
+
   const passwordsMatch = password === repeatPassword;
+
+  const canSignUp =
+    emailIsValid &&
+    passwordIsValid &&
+    passwordsMatch &&
+    repeatPassword.length > 0;
+
+  const handleSignUp = () => {
+    if (!canSignUp) return;
+
+    router.replace("./home");
+  };
 
   return (
     <KeyboardAvoidingView
@@ -67,7 +83,12 @@ export default function SignUpScreen() {
               onChangeText={setPassword}
             />
 
-            {/* Repeat Password */}
+            {password.length > 0 && !passwordIsValid && (
+              <Text style={styles.error}>
+                Password must contain at least 6 characters.
+              </Text>
+            )}
+
             <TextInput
               style={styles.input}
               placeholder="repeat password"
@@ -86,12 +107,13 @@ export default function SignUpScreen() {
           <View style={styles.bottomSection}>
             {/* Sign Up Button*/}
             <TouchableOpacity
-              style={{ width: "100%" }}
+              style={{ width: "100%", opacity: canSignUp ? 1 : 0.5 }}
               activeOpacity={0.7}
-              onPress={() => console.log("Sign Up Pressed")}
+              disabled={!canSignUp}
+              onPress={handleSignUp}
             >
               <LinearGradient
-                colors={["#16db8f", "#12C4B6"]}
+                colors={buttonGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.button}
@@ -100,12 +122,6 @@ export default function SignUpScreen() {
               </LinearGradient>
             </TouchableOpacity>
 
-            {/* Networking Task Example*/}
-            <Link href="./networking" style={{ marginTop: 20 }}>
-              Open Networking Example
-            </Link>
-
-            {/* User License Agreement */}
             <Text style={styles.license}>Read User License Agreement</Text>
           </View>
         </ScrollView>
@@ -113,112 +129,3 @@ export default function SignUpScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-// CSS styles
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#079e3e",
-  },
-
-  screen: {
-    flex: 1,
-    margin: 10,
-    marginTop: 32,
-    marginBottom: 4,
-    backgroundColor: "#F8F9FC",
-    borderRadius: 40,
-    overflow: "hidden",
-  },
-
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: 45,
-    paddingTop: 55,
-    paddingBottom: 65,
-    justifyContent: "space-between",
-  },
-
-  title: {
-    fontSize: 42,
-    fontWeight: "bold",
-    color: "#079e3e",
-    textAlign: "center",
-    marginBottom: 65,
-  },
-
-  inputContainer: {
-    gap: 22,
-  },
-
-  input: {
-    height: 55,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 30,
-    paddingHorizontal: 25,
-    fontSize: 15,
-    color: "#333333",
-
-    elevation: 5,
-
-    shadowColor: "#000000",
-    shadowOffset: {
-      width: 0,
-      height: 5,
-    },
-    shadowOpacity: 0.08,
-    shadowRadius: 7,
-  },
-
-  error: {
-    color: "#D94343",
-    fontSize: 12,
-    marginTop: -15,
-    marginLeft: 12,
-  },
-
-  bottomSection: {
-    alignItems: "center",
-    marginTop: 80,
-  },
-
-  button: {
-    width: "100%",
-    height: 50,
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
-
-    elevation: 6,
-
-    shadowColor: "#000000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-  },
-
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "500",
-  },
-
-  license: {
-    color: "#079D96",
-    fontSize: 12,
-    fontWeight: "500",
-    marginTop: 22,
-    textAlign: "center",
-  },
-
-  networkingLink: {
-    color: "#079D96",
-    fontSize: 13,
-    fontWeight: "600",
-    marginTop: 18,
-    textDecorationLine: "underline",
-  },
-});
